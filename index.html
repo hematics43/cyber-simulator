@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Attack Simulation For Fun</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      color: #00ff00;
+      font-family: "Courier New", monospace;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    .container {
+      text-align: center;
+      padding-top: 10vh;
+    }
+
+    .title {
+      font-size: 2em;
+      color: #ff3333;
+      text-shadow: 0 0 20px #ff0000, 0 0 40px #ff3333;
+      animation: glitch 1s infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes glitch {
+      0% { text-shadow: 2px 0 red, -2px 0 lime; }
+      25% { text-shadow: -2px 0 red, 2px 0 lime; }
+      50% { text-shadow: 2px 2px red, -2px -2px lime; }
+      75% { text-shadow: -2px 2px red, 2px -2px lime; }
+      100% { text-shadow: 0 0 20px red, 0 0 20px lime; }
+    }
+
+    .progress-bar {
+      margin: 30px auto;
+      width: 80%;
+      height: 30px;
+      border: 2px solid #00ff00;
+      border-radius: 5px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, lime, red);
+      transition: width 0.3s;
+    }
+
+    .alert {
+      margin-top: 10px;
+      font-size: 1.2em;
+      color: #ff0000;
+      animation: blink 0.6s infinite alternate;
+    }
+
+    @keyframes blink {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    .terminal {
+      width: 80%;
+      max-height: 250px;
+      margin: 20px auto;
+      background: rgba(0,0,0,0.8);
+      border: 2px solid #0f0;
+      padding: 10px;
+      text-align: left;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .line {
+      margin: 2px 0;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+
+  <div class="container">
+    <div class="title">⚠ CYBER ATTACK ⚠</div>
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+    <div class="alert" id="alert">💀 Click Anywhere to Launch Attack...</div>
+    <div class="terminal" id="terminal"></div>
+  </div>
+
+  <!-- Audio Effects -->
+  <audio id="typingSound" src="https://assets.mixkit.co/sfx/download/mixkit-typewriter-soft-click-1125.wav"></audio>
+  <audio id="siren" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"></audio>
+  <audio id="success" src="https://assets.mixkit.co/sfx/download/mixkit-correct-answer-tone-2870.wav"></audio>
+
+  <script>
+    // Matrix background
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+
+    const letters = "01";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0,0,0,0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0F0";
+      ctx.font = fontSize + "px monospace";
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 33);
+
+    // Attack Simulation
+    const bar = document.getElementById("progress");
+    const progressBar = document.querySelector(".progress-bar");
+    const alertText = document.getElementById("alert");
+    const terminal = document.getElementById("terminal");
+
+    const typingSound = document.getElementById("typingSound");
+    const siren = document.getElementById("siren");
+    const successSound = document.getElementById("success");
+
+ const logs = [
+  "[*] Connecting to remote server 192.168.43.77 ...",
+  "[*] Handshake complete. Latency: 42ms",
+  "[*] Bypassing firewall rules... [OK]",
+  "[*] Establishing reverse shell on port 443...",
+  "[*] Injecting exploit payload (512KB)... [||||| 100%]",
+  "[*] Uploading malware package (25.4MB/25.4MB)... [██████████] 100%",
+  "[*] Scanning open ports... Found: 21, 22, 80, 443",
+  "[*] Brute forcing SSH credentials (admin)... Success!",
+  "[*] Downloading password hashes (3.2MB)... [██████ 75%]",
+  "[*] Cracking hashes with rainbow tables... Done.",
+  "[*] Exfiltrating documents (2.3GB/4.6GB)... [█████-----] 50%",
+  "[*] Installing keylogger (1.2MB)... Complete",
+  "[*] Decrypting security protocols... AES-256 bypassed",
+  "[*] Overriding system defenses... Root privileges escalated",
+  "[*] Uploading ransomware payload (150MB)... [████████] 90%",
+  "[*] Wiping system logs (243 files)... Done",
+  "[*] Data exfiltration completed (4.6GB)",
+  "[*] Remote persistence established ✔",
+  "[*] SYSTEM BREACH SUCCESSFUL!"
+];
+
+
+
+
+    let progress = 0;
+    let started = false; // prevent multiple restarts
+
+    function typeLog(line) {
+      return new Promise(resolve => {
+        let i = 0;
+        const newLine = document.createElement("div");
+        newLine.classList.add("line");
+        terminal.appendChild(newLine);
+
+        function typeChar() {
+          if (i < line.length) {
+            newLine.textContent += line.charAt(i);
+            typingSound.currentTime = 0;
+            typingSound.play();
+            i++;
+            setTimeout(typeChar, 40);
+          } else {
+            resolve();
+          }
+          terminal.scrollTop = terminal.scrollHeight;
+        }
+        typeChar();
+      });
+    }
+
+    async function runLogs() {
+      for (const log of logs) {
+        await typeLog(log);
+      }
+    }
+
+    function startAttack() {
+      if (started) return; 
+      started = true;
+
+      progressBar.style.display = "block";
+      terminal.style.display = "block";
+      progress = 0;
+      bar.style.width = "0%";
+      alertText.textContent = "🚨 Attack Initializing...";
+      alertText.style.color = "red";
+
+      siren.play();
+
+      // progress update
+      function updateProgress() {
+        if (progress < 100) {
+          progress += Math.floor(Math.random() * 5) + 1;
+          if (progress > 100) progress = 100;
+          bar.style.width = progress + "%";
+          setTimeout(updateProgress, 400);
+        } else {
+          alertText.textContent = "✔ Attack Complete!";
+          alertText.style.color = "lime";
+          successSound.play();
+        }
+      }
+      updateProgress();
+
+      runLogs();
+    }
+
+    document.body.addEventListener("click", startAttack);
+
+    window.addEventListener("resize", () => {
+      canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth;
+    });
+  </script>
+</body>
+</html>
